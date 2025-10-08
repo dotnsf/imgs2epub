@@ -1,0 +1,11 @@
+node_modules/
+.env.*
+package-lock.json
+output.epub
+content.opf
+mimetype
+META-INF/
+OEBPS/
+images.png/
+app0.js
+app1.js
