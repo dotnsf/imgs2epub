@@ -7,7 +7,7 @@ var archiver = require( 'archiver' );
     
 require( 'dotenv' ).config();
 
-async function imgs2epub( _pages, _output_filepath ){
+async function imgs2epub( _title, _pages, _output_filepath ){
   return new Promise( function( resolve, reject ){
     var outputfile = fs.createWriteStream( _output_filepath );
 
@@ -74,13 +74,13 @@ async function imgs2epub( _pages, _output_filepath ){
       + '<metadata xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:opf="http://www.idpf.org/2007/opf">\n'
       + '<dc:identifier id="BookId">urn:uuid:' + uuid + '</dc:identifier>\n'
       + '<dc:language>ja-JP</dc:language>\n'
-      + '<dc:title>' + "タイトル" + '</dc:title>\n'
+      + '<dc:title>' + _title + '</dc:title>\n'
       + '<meta property="dcterms:modified">' + t + '</meta>\n'
       + '</metadata>\n'
       + '<manifest>\n'
       + '<item id="ncx" href="./toc.ncx" media-type="application/x-dtbncx+xml"/>\n'
       + '<item id="nav" href="./nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>\n'
-      + '<item id="cover_xhtml" href="./cover.xhtml" media-type="application/xhtml+xml"/>\n';
+      ///+ '<item id="cover_xhtml" href="./cover.xhtml" media-type="application/xhtml+xml"/>\n';
 
     for( var i = 0; i < _pages.length; i ++ ){
       var filepath = _pages[i];
@@ -94,7 +94,7 @@ async function imgs2epub( _pages, _output_filepath ){
     xhtml_content_opf += '</manifest>\n'
       + '<spine toc="ncx" page-progression-direction="rtl">\n'
       + '<itemref idref="nav" />\n'
-      + '<itemref idref="cover_xhtml" />\n';
+      ///+ '<itemref idref="cover_xhtml" />\n';
 
     for( var i = 0; i < _pages.length; i ++ ){
       var filepath = _pages[i];
@@ -106,8 +106,8 @@ async function imgs2epub( _pages, _output_filepath ){
 
     xhtml_content_opf += '</spine>\n'
       + '<guide>\n'
-      + '<reference type="toc" title="タイトル" href="./nav.xhtml" />\n'
-      + '<reference type="cover" title="Cover" href="./cover.xhtml" />\n'
+      + '<reference type="toc" title="' + _title + '" href="./nav.xhtml" />\n'
+      ///+ '<reference type="cover" title="Cover" href="./cover.xhtml" />\n'
       + '</guide>\n'
       + '</package>\n';
 
@@ -124,7 +124,7 @@ async function imgs2epub( _pages, _output_filepath ){
       + '<meta name="cover" content="gon_jpg"/>\n'
       + '</head>\n'
       + '<docTitle>\n'
-      + '<text>タイトル</text>\n'
+      + '<text>' + _title + '</text>\n'
       + '</docTitle>\n'
       + '<navMap>\n';
 
@@ -148,15 +148,15 @@ async function imgs2epub( _pages, _output_filepath ){
 
     //. nav.xhtml
     var nav_xhtml = '<?xml version="1.0" encoding="utf-8"?>\n'
-      + '<!DOCTYPE html[]>\n'
+      ///+ '<!DOCTYPE html[]>\n'
       + '<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">\n'
       + '<head>\n'
       + '<meta charset="utf-8"/>\n'
-      + '<title>' + 'タイトル' + '</title>\n'
+      + '<title>' + _title + '</title>\n'
       + '</head>\n'
       + '<body>\n'
       + '<nav epub:type="toc" id="toc">\n'
-      + '<h1 id="toc-title">' + 'タイトル' + '</h1>\n'
+      + '<h1 id="toc-title">' + _title + '</h1>\n'
       + '<ol class="toc">\n';
 
     for( var i = 0; i < _pages.length; i ++ ){
@@ -173,7 +173,7 @@ async function imgs2epub( _pages, _output_filepath ){
       + '<nav epub:type="landmarks" id="landmarks" hidden="hidden">\n'
       + '<ol>\n'
       + '<li>\n'
-      + '<a href="./cover.xhtml" epub:type="cover">Cover</a>\n'
+      ///+ '<a href="./cover.xhtml" epub:type="cover">Cover</a>\n'
       + '</li>\n'
       + '</ol>\n'
       + '</nav>\n'
@@ -212,7 +212,7 @@ async function imgs2epub( _pages, _output_filepath ){
       + '<img width="1400" src="./' + filepath0 + '"/>\n'
       + '</body>\n'
       + '</html>\n';
-    fs.writeFileSync( 'OEBPS' + path.sep + 'cover.xhtml', cover_xhtml );
+    ///fs.writeFileSync( 'OEBPS' + path.sep + 'cover.xhtml', cover_xhtml );
 
     //. xhtml files
     for( var i = 0; i < _pages.length; i ++ ){
@@ -281,6 +281,7 @@ async function getpages( _path ){
 };
 
 //. parameters
+var TITLE = 'DEFAULT_TITLE' in process.env && process.env.DEFAULT_TITLE ? process.env.DEFAULT_TITLE.trim() : 'タイトル';
 var IMAGEFOLDER = 'DEFAULT_IMAGEFOLDER' in process.env && process.env.DEFAULT_IMAGEFOLDER ? process.env.DEFAULT_IMAGEFOLDER.trim() : '';
 var OUTPUTFILE = 'DEFAULT_OUTPUTFILE' in process.env && process.env.DEFAULT_OUTPUTFILE ? process.env.DEFAULT_OUTPUTFILE.trim() : '';
 var IMAGE_WIDTH = 'DEFAULT_IMAGE_WIDTH' in process.env && process.env.DEFAULT_IMAGE_WIDTH ? process.env.DEFAULT_IMAGE_WIDTH.trim() : '1200';
@@ -296,9 +297,10 @@ if( !IMAGEFOLDER || !OUTPUTFILE ){
 }
 
 var output_filepath = OUTPUTFILE;
+var title = TITLE;
 
 getpages( IMAGEFOLDER ).then( async function( pages ){
-  imgs2epub( pages, output_filepath ).then( async function(){
+  imgs2epub( title, pages, output_filepath ).then( async function(){
     console.log( "done." );
   });
 });
